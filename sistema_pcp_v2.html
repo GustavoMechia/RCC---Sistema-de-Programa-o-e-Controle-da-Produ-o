@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema PCP Industrial</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0F2744;--azul-med:#1A4A8A;--azul-claro:#E8F0FC;
+  --verde:#0A6640;--verde-claro:#E6F4ED;
+  --amarelo:#B45309;--amarelo-claro:#FEF3C7;
+  --vermelho:#991B1B;--vermelho-claro:#FEE2E2;
+  --roxo:#5B21B6;--roxo-claro:#EDE9FE;
+  --cinza:#374151;--cinza-claro:#F3F4F6;--cinza-borda:#E5E7EB;
+  --branco:#FFFFFF;
+  --fonte:'IBM Plex Sans',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fonte);background:#F0F2F7;color:#111;font-size:14px}
+
+/* ── HEADER ── */
+.header{background:var(--azul);color:#fff;padding:0}
+.header-top{display:flex;align-items:stretch;border-bottom:1px solid rgba(255,255,255,.1)}
+.header-logo{background:var(--azul-med);padding:16px 24px;display:flex;align-items:center;gap:12px;border-right:1px solid rgba(255,255,255,.1)}
+.header-logo .icon{width:36px;height:36px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.header-logo .icon svg{width:22px;height:22px}
+.header-title{padding:16px 20px}
+.header-title h1{font-size:17px;font-weight:600;letter-spacing:.02em}
+.header-title p{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;font-family:var(--mono)}
+.header-meta{margin-left:auto;padding:16px 24px;display:flex;align-items:center;gap:20px}
+.header-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:4px 12px;font-size:11px;font-family:var(--mono);color:rgba(255,255,255,.7)}
+
+/* ── TABS ── */
+.nav{display:flex;background:var(--azul);padding:0 24px;gap:2px}
+.nav-tab{padding:10px 18px;font-size:12px;font-weight:500;color:rgba(255,255,255,.5);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;letter-spacing:.03em;transition:all .15s;white-space:nowrap}
+.nav-tab:hover{color:rgba(255,255,255,.85)}
+.nav-tab.active{color:#fff;border-bottom-color:#4DA6FF}
+
+/* ── LAYOUT ── */
+.page{display:none;padding:24px}.page.active{display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── CARDS ── */
+.card{background:var(--branco);border:1px solid var(--cinza-borda);border-radius:8px;overflow:hidden}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--cinza-borda);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+.card-body{padding:18px}
+
+/* ── KPI ── */
+.kpi{background:var(--branco);border:1px solid var(--cinza-borda);border-radius:8px;padding:16px 18px}
+.kpi-label{font-size:11px;color:#6B7280;font-weight:500;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.kpi-value{font-size:28px;font-weight:600;font-family:var(--mono);line-height:1}
+.kpi-value.danger{color:var(--vermelho)}
+.kpi-value.success{color:var(--verde)}
+.kpi-value.warning{color:var(--amarelo)}
+.kpi-value.info{color:var(--azul-med)}
+.kpi-sub{font-size:11px;color:#9CA3AF;margin-top:6px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--cinza-claro)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--cinza-borda)}
+td{padding:10px 14px;border-bottom:1px solid #F9FAFB;vertical-align:middle}
+tbody tr:hover td{background:#FAFBFF}
+tbody tr:last-child td{border-bottom:none}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.02em}
+.b-prog{background:var(--azul-claro);color:var(--azul-med)}
+.b-and{background:var(--amarelo-claro);color:var(--amarelo)}
+.b-ok{background:var(--verde-claro);color:var(--verde)}
+.b-atrs{background:var(--vermelho-claro);color:var(--vermelho)}
+.b-repr{background:var(--roxo-claro);color:var(--roxo)}
+.b-paus{background:var(--cinza-claro);color:var(--cinza)}
+.b-canc{background:#F3F4F6;color:#9CA3AF}
+.b-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ── FORMS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{padding:8px 12px;font-size:13px;border:1px solid var(--cinza-borda);border-radius:6px;background:#fff;color:#111;font-family:var(--fonte);transition:border .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--azul-med);box-shadow:0 0 0 3px rgba(26,74,138,.1)}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;border:1px solid var(--cinza-borda);background:#fff;color:#374151;transition:all .15s;font-family:var(--fonte)}
+.btn:hover{background:var(--cinza-claro)}
+.btn.primary{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.primary:hover{background:var(--azul-med)}
+.btn.success{background:var(--verde);color:#fff;border-color:var(--verde)}
+.btn.sm{padding:5px 12px;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── ALERTS ── */
+.alert{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:6px;font-size:13px;margin-bottom:10px}
+.alert.danger{background:var(--vermelho-claro);color:var(--vermelho);border:1px solid #FECACA}
+.alert.warning{background:var(--amarelo-claro);color:var(--amarelo);border:1px solid #FDE68A}
+.alert.success{background:var(--verde-claro);color:var(--verde);border:1px solid #A7F3D0}
+.alert.info{background:var(--azul-claro);color:var(--azul-med);border:1px solid #BFDBFE}
+
+/* ── PROGRESS BAR ── */
+.bar-wrap{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:11px;color:#6B7280;margin-bottom:4px}
+.bar-track{height:8px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s}
+.bar-ok{background:#10B981}.bar-warn{background:#F59E0B}.bar-over{background:#EF4444}
+
+/* ── VÍNCULO OPs ── */
+.produto-card{background:#fff;border:1px solid var(--cinza-borda);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.produto-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--azul);color:#fff;cursor:pointer;user-select:none}
+.produto-header:hover{background:var(--azul-med)}
+.produto-sap{font-family:var(--mono);font-size:13px;font-weight:600;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:4px}
+.produto-desc{font-size:14px;font-weight:500;flex:1}
+.produto-meta{font-size:11px;color:rgba(255,255,255,.6);font-family:var(--mono)}
+.produto-toggle{margin-left:auto;font-size:18px;transition:transform .2s}
+.etapas-wrap{display:none;padding:0}
+.etapas-wrap.open{display:block}
+.etapa-row{display:grid;grid-template-columns:40px 120px 1fr 180px 130px 120px 100px;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid #F9FAFB;font-size:13px}
+.etapa-row:last-child{border-bottom:none}
+.etapa-row:hover{background:#FAFBFF}
+.etapa-num{width:26px;height:26px;border-radius:50%;background:var(--azul-claro);color:var(--azul-med);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono)}
+.etapa-op{font-family:var(--mono);font-size:12px;color:var(--azul-med);font-weight:600}
+.etapa-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.etapas-header{display:grid;grid-template-columns:40px 120px 1fr 180px 130px 120px 100px;gap:10px;padding:8px 18px;background:var(--cinza-claro);border-bottom:1px solid var(--cinza-borda)}
+.etapas-header span{font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em}
+.progresso-etapas{display:flex;align-items:center;gap:0;padding:14px 18px;background:#FAFAFA;border-top:1px solid var(--cinza-borda)}
+.etapa-step{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;flex:1}
+.etapa-step:not(:last-child)::after{content:'';position:absolute;top:14px;left:60%;width:80%;height:2px;background:var(--cinza-borda);z-index:0}
+.etapa-step.done::after{background:var(--verde)}
+.etapa-step.active::after{background:var(--amarelo)}
+.step-circle{width:28px;height:28px;border-radius:50%;border:2px solid var(--cinza-borda);background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;z-index:1;position:relative}
+.step-circle.done{background:var(--verde);border-color:var(--verde);color:#fff}
+.step-circle.active{background:var(--amarelo-claro);border-color:var(--amarelo);color:var(--amarelo)}
+.step-circle.late{background:var(--vermelho-claro);border-color:var(--vermelho);color:var(--vermelho)}
+.step-label{font-size:9px;color:#9CA3AF;text-align:center;max-width:60px;line-height:1.2}
+
+/* ── FOLHA SEMANAL ── */
+.semana-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.semana-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--cinza-borda);background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.semana-nav button:hover{background:var(--cinza-claro)}
+.semana-label{font-size:15px;font-weight:600;color:var(--azul)}
+.print-area{background:#fff}
+
+/* FOLHA IMPRESSÃO */
+.folha{background:#fff;border:1px solid var(--cinza-borda);border-radius:8px;margin-bottom:20px;overflow:hidden;page-break-inside:avoid}
+.folha-header{display:flex;align-items:stretch;background:var(--azul);color:#fff}
+.folha-img{width:90px;min-height:90px;background:var(--azul-med);display:flex;align-items:center;justify-content:center;flex-shrink:0;border-right:1px solid rgba(255,255,255,.1)}
+.folha-img svg{width:48px;height:48px;opacity:.7}
+.folha-info{padding:14px 18px;flex:1}
+.folha-sap{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}
+.folha-nome{font-size:16px;font-weight:600;margin-bottom:6px}
+.folha-meta{display:flex;gap:16px;flex-wrap:wrap}
+.folha-meta span{font-size:11px;color:rgba(255,255,255,.6);font-family:var(--mono)}
+.folha-meta strong{color:#fff;font-family:var(--mono)}
+.folha-status-bar{padding:10px 18px;background:var(--cinza-claro);display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--cinza-borda)}
+.folha-status-bar span{font-size:11px;color:#6B7280}
+.etapa-table{width:100%;border-collapse:collapse}
+.etapa-table th{background:#F9FAFB;padding:8px 14px;text-align:left;font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--cinza-borda)}
+.etapa-table td{padding:10px 14px;border-bottom:1px solid #F9FAFB;font-size:12px;vertical-align:middle}
+.etapa-table tr:last-child td{border-bottom:none}
+.etapa-table tr:hover td{background:#FAFBFF}
+.check-box{width:18px;height:18px;border:1.5px solid #D1D5DB;border-radius:3px;display:inline-flex;align-items:center;justify-content:center}
+.check-box.done{background:var(--verde);border-color:var(--verde);color:#fff}
+.ct-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;background:var(--azul-claro);border-radius:4px;font-size:11px;color:var(--azul-med);font-weight:500}
+
+/* ── SCRIPT PAGE ── */
+.script-module{background:#fff;border:1px solid var(--cinza-borda);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.script-module-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;cursor:pointer}
+.script-module-head:hover{background:var(--cinza-claro)}
+.script-fn{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--azul-med)}
+.script-desc{font-size:12px;color:#6B7280;margin-top:2px}
+.script-body{display:none;border-top:1px solid var(--cinza-borda)}
+.script-body.open{display:block}
+.script-body pre{margin:0;padding:16px 18px;font-family:var(--mono);font-size:12px;line-height:1.7;background:#0F172A;color:#E2E8F0;overflow-x:auto;white-space:pre}
+.script-body pre .kw{color:#93C5FD}
+.script-body pre .str{color:#86EFAC}
+.script-body pre .cm{color:#64748B}
+
+/* ── PRINT STYLES ── */
+@media print{
+  body{background:#fff}
+  .header,.nav,.semana-nav,.btn-row,.no-print{display:none!important}
+  .page{padding:0;display:block!important}
+  .folha{border:1px solid #ccc;margin-bottom:16px}
+  .folha-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #page-folha{display:block!important}
+}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--cinza-borda);margin:20px 0}
+.section-label{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.mono{font-family:var(--mono)}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-family:var(--mono);background:var(--azul-claro);color:var(--azul-med);font-weight:600}
+.empty{text-align:center;padding:40px;color:#9CA3AF;font-size:13px}
+.tooltip-wrap{position:relative;display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1A4A8A" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <span style="font-size:13px;font-weight:600;color:#fff;letter-spacing:.05em">PCP INDUSTRIAL</span>
+    </div>
+    <div class="header-title">
+      <h1>Sistema de Programação e Controle da Produção</h1>
+      <p>Indústria Metal-Mecânica · 422,4 min/máquina/dia · Integração SAP</p>
+    </div>
+    <div class="header-meta">
+      <span class="header-badge" id="hdr-date"></span>
+      <span class="header-badge">v2.0</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-tab active" onclick="goTab('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="goTab('ordens',this)">Ordens</button>
+    <button class="nav-tab" onclick="goTab('nova',this)">Nova OP</button>
+    <button class="nav-tab" onclick="goTab('vinculo',this)">Vínculo OPs</button>
+    <button class="nav-tab" onclick="goTab('folha',this)">Folha Semanal</button>
+    <button class="nav-tab" onclick="goTab('capacidade',this)">Capacidade</button>
+    <button class="nav-tab" onclick="goTab('script',this)">Apps Script</button>
+  </nav>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="kpi"><div class="kpi-label">Ordens ativas</div><div class="kpi-value info" id="m-ativas">—</div><div class="kpi-sub">em aberto</div></div>
+    <div class="kpi"><div class="kpi-label">Produtos vinculados</div><div class="kpi-value info" id="m-produtos">—</div><div class="kpi-sub">com OPs filhas</div></div>
+    <div class="kpi"><div class="kpi-label">Atendidas no prazo</div><div class="kpi-value success" id="m-prazo">—%</div><div class="kpi-sub">taxa de conclusão</div></div>
+    <div class="kpi"><div class="kpi-label">Atrasadas</div><div class="kpi-value danger" id="m-atrs">—</div><div class="kpi-sub">requerem ação</div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head"><h3>Alertas</h3></div>
+      <div class="card-body" id="dash-alertas"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Status das ordens</h3></div>
+      <div class="card-body" style="height:220px;position:relative"><canvas id="chartStatus"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Ocupação hoje por centro de trabalho</h3></div>
+    <div class="card-body" id="dash-ocup"></div>
+  </div>
+</div>
+
+<!-- ══ ORDENS ══════════════════════════════════════════════════════════════════ -->
+<div id="page-ordens" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="f-status-ord" onchange="renderOrdens()" style="font-size:12px;padding:6px 10px;border:1px solid var(--cinza-borda);border-radius:6px">
+        <option value="">Todos os status</option>
+        <option>Programado</option><option>Em andamento</option><option>Concluído</option>
+        <option>Atrasado</option><option>Reprogramado</option><option>Pausado</option><option>Cancelado</option>
+      </select>
+      <select id="f-ct-ord" onchange="renderOrdens()" style="font-size:12px;padding:6px 10px;border:1px solid var(--cinza-borda);border-radius:6px">
+        <option value="">Todos os centros</option>
+      </select>
+      <select id="f-tipo-ord" onchange="renderOrdens()" style="font-size:12px;padding:6px 10px;border:1px solid var(--cinza-borda);border-radius:6px">
+        <option value="">Principal + Filhas</option>
+        <option value="principal">Apenas Principal</option>
+        <option value="filha">Apenas Filhas</option>
+      </select>
+    </div>
+    <button class="btn sm" onclick="exportCSV()">↓ Exportar CSV</button>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>OP</th><th>Tipo</th><th>Produto SAP</th><th>Descrição</th>
+          <th>Centro de trabalho</th><th>Qtd</th><th>Tempo total</th>
+          <th>Data prog.</th><th>Prior.</th><th>Status</th><th>Ação</th>
+        </tr></thead>
+        <tbody id="ordens-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NOVA OP ══════════════════════════════════════════════════════════════════ -->
+<div id="page-nova" class="page">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>Dados da ordem</h3></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="field"><label>Tipo de OP</label>
+            <select id="nf-tipo" onchange="toggleOPTipo()">
+              <option value="principal">Principal (produto final)</option>
+              <option value="filha">Filha (etapa de processo)</option>
+            </select>
+          </div>
+          <div class="field" id="nf-oprincipal-wrap" style="display:none">
+            <label>OP Principal vinculada</label>
+            <select id="nf-oprincipal"><option value="">Selecione a OP principal...</option></select>
+          </div>
+          <div class="field" id="nf-sap-wrap">
+            <label>Código SAP do produto *</label>
+            <input id="nf-sap" placeholder="Ex: 3000042"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Código da peça *</label><input id="nf-codigo" placeholder="Ex: PCA-001"/></div>
+          <div class="field"><label>Descrição *</label><input id="nf-desc" placeholder="Ex: Flange de fixação"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Centro de trabalho *</label>
+            <select id="nf-ct"><option value="">Selecione...</option></select>
+          </div>
+          <div class="field" id="nf-etapa-wrap" style="display:none">
+            <label>Etapa do processo</label>
+            <select id="nf-etapa">
+              <option value="">Selecione...</option>
+              <option>Corte Laser</option><option>Dobra</option><option>Usinagem</option>
+              <option>Solda</option><option>Pintura</option><option>Jateamento</option>
+              <option>Montagem</option><option>Torneamento</option><option>Fresamento</option>
+              <option>Furação</option><option>Mandrilamento</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="field"><label>Quantidade *</label><input id="nf-qty" type="number" min="1" value="1"/></div>
+          <div class="field"><label>Tempo/peça (min) *</label><input id="nf-tempo" type="number" min="1" placeholder="45"/></div>
+          <div class="field"><label>Data programada *</label><input id="nf-data" type="date"/></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Prioridade</label>
+            <select id="nf-prio">
+              <option value="1">1 — Urgente</option><option value="2">2 — Alta</option>
+              <option value="3" selected>3 — Normal</option><option value="4">4 — Baixa</option>
+            </select>
+          </div>
+          <div class="field"><label>Nº OP (SAP)</label><input id="nf-op" placeholder="Ex: 1000123"/></div>
+        </div>
+        <div id="nf-aviso" style="display:none;margin-bottom:12px"></div>
+        <div class="btn-row">
+          <button class="btn primary" onclick="lancarOP()">Lançar OP</button>
+          <button class="btn" onclick="verificarCap()">Verificar capacidade</button>
+          <button class="btn" onclick="limparNF()">Limpar</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="nf-preview" style="display:none">
+      <div class="card-head"><h3>Pré-visualização de alocação</h3></div>
+      <div class="card-body" id="nf-preview-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VÍNCULO OPs ══════════════════════════════════════════════════════════════ -->
+<div id="page-vinculo" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div>
+      <div class="section-label">Estrutura de produtos</div>
+      <p style="font-size:13px;color:#6B7280">Cada produto SAP com suas OPs de processo vinculadas</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="busca-vinculo" placeholder="Buscar produto ou OP..." style="padding:7px 12px;font-size:13px;border:1px solid var(--cinza-borda);border-radius:6px;width:240px" oninput="renderVinculo()"/>
+      <button class="btn primary sm" onclick="goTab('nova',document.querySelectorAll('.nav-tab')[2])">+ Nova OP</button>
+    </div>
+  </div>
+
+  <!-- Estatísticas rápidas -->
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="kpi"><div class="kpi-label">Produtos</div><div class="kpi-value info" id="v-produtos">0</div></div>
+    <div class="kpi"><div class="kpi-label">OPs filhas</div><div class="kpi-value info" id="v-filhas">0</div></div>
+    <div class="kpi"><div class="kpi-label">Etapas concluídas</div><div class="kpi-value success" id="v-ok">0</div></div>
+    <div class="kpi"><div class="kpi-label">Etapas atrasadas</div><div class="kpi-value danger" id="v-atrs">0</div></div>
+  </div>
+
+  <div id="vinculo-lista"></div>
+</div>
+
+<!-- ══ FOLHA SEMANAL ══════════════════════════════════════════════════════════ -->
+<div id="page-folha" class="page">
+  <div class="semana-nav no-print">
+    <button onclick="mudarSemana(-1)">‹</button>
+    <div>
+      <div class="semana-label" id="semana-label">Semana atual</div>
+      <div style="font-size:11px;color:#9CA3AF;font-family:var(--mono)" id="semana-range"></div>
+    </div>
+    <button onclick="mudarSemana(1)">›</button>
+    <div style="flex:1"></div>
+    <div class="btn-row no-print">
+      <button class="btn sm" onclick="window.print()">🖨 Imprimir</button>
+      <button class="btn sm success" onclick="renderFolha()">↻ Atualizar</button>
+    </div>
+  </div>
+
+  <!-- Cabeçalho da folha impressa -->
+  <div class="print-area">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--azul);color:#fff;border-radius:8px 8px 0 0;margin-bottom:2px" class="no-print" style="display:none">
+    </div>
+
+    <div id="folha-print-header" style="display:none;border:1px solid #ccc;padding:12px 16px;margin-bottom:16px;border-radius:4px;background:#F9FAFB">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:18px;font-weight:700;color:var(--azul)">FOLHA DE ACOMPANHAMENTO SEMANAL</div>
+          <div style="font-size:12px;color:#6B7280;margin-top:2px;font-family:var(--mono)" id="print-semana-info"></div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#9CA3AF;font-family:var(--mono)">
+          <div>PCP INDUSTRIAL</div>
+          <div id="print-date"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="folha-conteudo"></div>
+    <div id="folha-vazia" style="display:none" class="card"><div class="empty">Nenhuma ordem programada para esta semana.</div></div>
+  </div>
+</div>
+
+<!-- ══ CAPACIDADE ══════════════════════════════════════════════════════════════ -->
+<div id="page-capacidade" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+    <input id="cap-data" type="date" onchange="renderCap()" style="padding:7px 12px;font-size:13px;border:1px solid var(--cinza-borda);border-radius:6px">
+    <span style="font-size:12px;color:#6B7280">Capacidade diária: 422,4 min / máquina</span>
+  </div>
+  <div id="cap-detalhe" style="margin-bottom:16px"></div>
+  <div class="card">
+    <div class="card-head"><h3>Carga semanal vs capacidade</h3></div>
+    <div class="card-body" style="position:relative;height:300px"><canvas id="chartCarga"></canvas></div>
+  </div>
+</div>
+
+<!-- ══ APPS SCRIPT ══════════════════════════════════════════════════════════════ -->
+<div id="page-script" class="page">
+  <div class="grid-2" style="margin-bottom:16px">
+    <div>
+      <div class="section-label" style="margin-bottom:12px">Módulos de automação</div>
+      <div id="script-lista"></div>
+    </div>
+    <div>
+      <div class="section-label" style="margin-bottom:12px">Estrutura de abas (Google Sheets)</div>
+      <div style="display:grid;gap:8px">
+        <div class="card" style="padding:12px 16px" v-for="a in abas">
+          <div id="abas-lista"></div>
+        </div>
+      </div>
+      <div id="abas-lista" style="display:grid;gap:8px"></div>
+      <div class="divider"></div>
+      <div class="section-label" style="margin-bottom:12px">Modelo de dados — Vínculo OPs</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td class="mono" style="color:var(--azul-med)">op_principal</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">OP do produto final (ex: OP-1001)</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">codigo_sap</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">Código SAP do produto (ex: 3000042)</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">descricao</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">Descrição do produto final</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">op_filha</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">OP da etapa (ex: OP-1002)</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">etapa</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">Nome da etapa (Laser, Dobra, Solda…)</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">centro_trabalho</td><td class="mono" style="font-size:11px">STRING</td><td style="font-size:12px">Máquina responsável pela etapa</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">sequencia</td><td class="mono" style="font-size:11px">INTEGER</td><td style="font-size:12px">Ordem de execução (1, 2, 3…)</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">data_prog</td><td class="mono" style="font-size:11px">DATE</td><td style="font-size:12px">Data programada para a etapa</td></tr>
+            <tr><td class="mono" style="color:var(--azul-med)">status</td><td class="mono" style="font-size:11px">ENUM</td><td style="font-size:12px">Programado / Em andamento / Concluído…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="script-code-card" style="display:none;margin-top:0">
+    <div class="card-head">
+      <h3 id="script-fn-title">Código</h3>
+      <button class="btn sm" onclick="document.getElementById('script-code-card').style.display='none'">Fechar</button>
+    </div>
+    <pre id="script-code-body" style="margin:0;padding:18px;font-family:var(--mono);font-size:12px;line-height:1.8;background:#0F172A;color:#E2E8F0;overflow-x:auto;white-space:pre"></pre>
+  </div>
+</div>
+
+<!-- ── Chart.js ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════ */
+const CAP = 422.4;
+const CENTROS = [
+  'PINTURA','CENTRO DE USINAGEM D800','FRESA CNC','CORTE LASER','DOBRADEIRA',
+  'TORNO CNC ROMI GL280','SERRA FITA DCB-FA 330','CENTRO DE TORNEAMENTO',
+  'JATEADOR DE GRANALHA','SOLDA MONTAGEM','SOLDA','ROSQUEADEIRA','FRESA',
+  'TORNO UNIVERSAL','FURADEIRA RADIAL','CENTRO DE USINAGEM ROMI D1500',
+  'MANDRILHADORA S50','TORNO CNC ROMI GL240','CALANDRA INICIAL'
+];
+const ETAPA_ICON = {
+  'Corte Laser':'🔴','Dobra':'🔶','Usinagem':'⚙️','Solda':'🔥','Pintura':'🖌️',
+  'Jateamento':'💨','Montagem':'🔧','Torneamento':'🔵','Fresamento':'⚪','Furação':'🟤',
+  'Mandrilamento':'🟣','default':'⬛'
+};
+const ETAPA_COLOR = {
+  'Corte Laser':'#FEE2E2','Dobra':'#FEF3C7','Usinagem':'#DBEAFE','Solda':'#FFE4E6',
+  'Pintura':'#E0E7FF','Jateamento':'#F0FDF4','Montagem':'#FDF2F8','Torneamento':'#EFF6FF',
+  'Fresamento':'#F5F5F5','Furação':'#FFF7ED','default':'#F3F4F6'
+};
+const PRIO = {1:'Urgente',2:'Alta',3:'Normal',4:'Baixa'};
+const STATUS_BADGE = {
+  'Programado':'b-prog','Em andamento':'b-and','Concluído':'b-ok',
+  'Atrasado':'b-atrs','Reprogramado':'b-repr','Pausado':'b-paus','Cancelado':'b-canc'
+};
+let ordens = [];
+let opCounter = 1001;
+let semanaOffset = 0;
+let chartStatus = null, chartCarga = null;
+
+function hoje(){ return new Date().toISOString().split('T')[0]; }
+function addDays(d,n){ const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt.toISOString().split('T')[0]; }
+function fmt(d){ if(!d)return'—'; const[y,m,dd]=d.split('-'); return `${dd}/${m}`; }
+function fmtFull(d){ if(!d)return'—'; const[y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+function getOcup(ct,data){
+  return ordens.filter(o=>o.ct===ct&&o.data===data&&!['Cancelado','Concluído'].includes(o.status)).reduce((s,o)=>s+o.tempoTotal,0);
+}
+function inicioSemana(offset=0){
+  const d=new Date(); d.setHours(0,0,0,0);
+  const dow=d.getDay(); const diff=dow===0?-6:1-dow;
+  d.setDate(d.getDate()+diff+offset*7); return d;
+}
+
+/* ── Seed data ── */
+function seed(){
+  const b=hoje();
+  const produtos=[
+    {sap:'3000042',desc:'Suporte de fixação lateral',etapas:[
+      {ct:'CORTE LASER',etapa:'Corte Laser',seq:1},{ct:'DOBRADEIRA',etapa:'Dobra',seq:2},
+      {ct:'SOLDA MONTAGEM',etapa:'Solda',seq:3},{ct:'PINTURA',etapa:'Pintura',seq:4}
+    ]},
+    {sap:'3000055',desc:'Eixo de transmissão principal',etapas:[
+      {ct:'TORNO CNC ROMI GL280',etapa:'Torneamento',seq:1},{ct:'FRESA CNC',etapa:'Fresamento',seq:2},
+      {ct:'CENTRO DE USINAGEM D800',etapa:'Usinagem',seq:3},{ct:'JATEADOR DE GRANALHA',etapa:'Jateamento',seq:4}
+    ]},
+    {sap:'3000078',desc:'Carcaça de proteção soldada',etapas:[
+      {ct:'CORTE LASER',etapa:'Corte Laser',seq:1},{ct:'DOBRADEIRA',etapa:'Dobra',seq:2},
+      {ct:'SOLDA',etapa:'Solda',seq:3},{ct:'JATEADOR DE GRANALHA',etapa:'Jateamento',seq:4},
+      {ct:'PINTURA',etapa:'Pintura',seq:5}
+    ]},
+  ];
+
+  const statusPool=['Programado','Em andamento','Concluído','Atrasado','Reprogramado'];
+  const statusW=[0,1,2,2,0]; // pesos para sortear
+
+  produtos.forEach((prod,pi)=>{
+    const opPrincipal=`OP-${opCounter++}`;
+    ordens.push({
+      op:opPrincipal,tipo:'principal',sap:prod.sap,codigo:prod.sap,desc:prod.desc,
+      ct:'—',qty:1,tempo:0,tempoTotal:0,data:addDays(b,pi*2+3),prioridade:pi+1,
+      status:'Programado',etapa:'',opPrincipal:null
+    });
+    prod.etapas.forEach((e,ei)=>{
+      const qty=Math.floor(Math.random()*8)+2;
+      const tempo=Math.floor(Math.random()*60)+20;
+      const status=['Concluído','Em andamento','Programado','Programado','Atrasado'][ei]||'Programado';
+      ordens.push({
+        op:`OP-${opCounter++}`,tipo:'filha',sap:prod.sap,codigo:`${prod.sap}-${String(ei+1).padStart(2,'0')}`,
+        desc:`${e.etapa} — ${prod.desc}`,ct:e.ct,qty,tempo,tempoTotal:qty*tempo,
+        data:addDays(b,pi*2+ei),prioridade:pi+1,status,etapa:e.etapa,
+        opPrincipal,seq:e.seq
+      });
+    });
+  });
+
+  // Ordens avulsas
+  [
+    {codigo:'PCA-050',desc:'Pino guia',ct:'FURADEIRA RADIAL',qty:15,tempo:18,prio:3,status:'Concluído'},
+    {codigo:'PCA-051',desc:'Parafuso especial',ct:'ROSQUEADEIRA',qty:50,tempo:8,prio:3,status:'Pausado'},
+    {codigo:'PCA-052',desc:'Engrenagem cônica',ct:'CENTRO DE USINAGEM D800',qty:6,tempo:75,prio:2,status:'Programado'},
+  ].forEach(o=>{
+    ordens.push({op:`OP-${opCounter++}`,tipo:'filha',sap:'—',codigo:o.codigo,desc:o.desc,ct:o.ct,
+      qty:o.qty,tempo:o.tempo,tempoTotal:o.qty*o.tempo,data:addDays(b,2),prioridade:o.prio,
+      status:o.status,etapa:'',opPrincipal:null,seq:null});
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════ */
+function goTab(id,btn){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`page-${id}`).classList.add('active');
+  btn.classList.add('active');
+  const renders={dashboard:renderDashboard,ordens:renderOrdens,vinculo:renderVinculo,
+    folha:renderFolha,capacidade:renderCap,script:renderScript};
+  if(renders[id]) renders[id]();
+}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  const ativas=ordens.filter(o=>!['Concluído','Cancelado'].includes(o.status)&&o.tipo==='filha').length;
+  const produtos=[...new Set(ordens.filter(o=>o.tipo==='principal').map(o=>o.sap))].length;
+  const total=ordens.filter(o=>o.tipo==='filha').length;
+  const conc=ordens.filter(o=>o.status==='Concluído').length;
+  const atrs=ordens.filter(o=>o.status==='Atrasado').length;
+  const prazo=total>0?Math.round(conc/total*100):0;
+  document.getElementById('m-ativas').textContent=ativas;
+  document.getElementById('m-produtos').textContent=produtos;
+  document.getElementById('m-prazo').textContent=prazo+'%';
+  document.getElementById('m-atrs').textContent=atrs;
+
+  const al=document.getElementById('dash-alertas');
+  const alertas=ordens.filter(o=>['Atrasado','Pausado'].includes(o.status));
+  al.innerHTML=alertas.length===0
+    ?'<div style="font-size:13px;color:#9CA3AF;text-align:center;padding:20px">Nenhum alerta no momento ✓</div>'
+    :alertas.slice(0,6).map(o=>`<div class="alert ${o.status==='Atrasado'?'danger':'warning'}" style="margin-bottom:6px">
+        <span style="font-size:16px">${o.status==='Atrasado'?'▲':'⏸'}</span>
+        <div><strong>${o.op}</strong> · ${o.desc}<br><span style="font-size:11px;opacity:.8">${o.ct} · ${fmtFull(o.data)}</span></div>
+      </div>`).join('');
+
+  const counts={};
+  ['Programado','Em andamento','Concluído','Atrasado','Reprogramado','Pausado','Cancelado'].forEach(s=>{
+    counts[s]=ordens.filter(o=>o.status===s&&o.tipo==='filha').length;
+  });
+  const colors=['#378ADD','#F59E0B','#10B981','#EF4444','#8B5CF6','#6B7280','#D1D5DB'];
+  if(chartStatus)chartStatus.destroy();
+  chartStatus=new Chart(document.getElementById('chartStatus'),{
+    type:'doughnut',
+    data:{labels:Object.keys(counts),datasets:[{data:Object.values(counts),backgroundColor:colors,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{position:'right',labels:{font:{size:10,family:'IBM Plex Sans'},boxWidth:10,padding:8}}}}
+  });
+
+  const oc=document.getElementById('dash-ocup');
+  const h=hoje();
+  const ctHoje=[...new Set(ordens.filter(o=>o.data===h&&o.tipo==='filha').map(o=>o.ct))].filter(c=>c!=='—');
+  oc.innerHTML=ctHoje.length===0
+    ?'<div style="font-size:13px;color:#9CA3AF">Nenhuma ordem para hoje.</div>'
+    :ctHoje.map(ct=>{
+      const ocp=getOcup(ct,h);
+      const pct=Math.min(100,Math.round(ocp/CAP*100));
+      const cls=pct>=100?'bar-over':pct>=80?'bar-warn':'bar-ok';
+      return `<div class="bar-wrap"><div class="bar-label"><span style="font-size:12px">${ct}</span><span>${ocp.toFixed(0)} / ${CAP} min <strong>(${pct}%)</strong></span></div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+}
+
+/* ════════════════════════════════════════════════════════════
+   ORDENS
+═══════════════════════════════════════════════════════════ */
+function renderOrdens(){
+  const fs=document.getElementById('f-status-ord').value;
+  const fct=document.getElementById('f-ct-ord').value;
+  const ftp=document.getElementById('f-tipo-ord').value;
+  let lista=ordens.filter(o=>
+    (!fs||o.status===fs)&&(!fct||o.ct===fct)&&
+    (!ftp||(ftp==='principal'?o.tipo==='principal':o.tipo==='filha'))
+  );
+  lista.sort((a,b)=>a.prioridade-b.prioridade||a.data.localeCompare(b.data));
+  const tbody=document.getElementById('ordens-body');
+  if(!lista.length){tbody.innerHTML='<tr><td colspan="11" class="empty">Nenhuma ordem encontrada.</td></tr>';return;}
+  tbody.innerHTML=lista.map(o=>{
+    const tipoBadge=o.tipo==='principal'
+      ?'<span class="badge" style="background:#FEF3C7;color:#92400E;font-size:10px">Principal</span>'
+      :`<span class="badge" style="background:#EDE9FE;color:#5B21B6;font-size:10px">Filha</span>`;
+    const parent=o.opPrincipal?`<div style="font-size:10px;color:#9CA3AF;margin-top:2px;font-family:var(--mono)">${o.opPrincipal}</div>`:'';
+    const etapaTag=o.etapa?`<span class="ct-pill" style="margin-left:4px">${o.etapa}</span>`:'';
+    return `<tr>
+      <td><span class="mono" style="font-size:12px;font-weight:600;color:var(--azul-med)">${o.op}</span></td>
+      <td>${tipoBadge}</td>
+      <td><span class="tag">${o.sap!=='—'?o.sap:'—'}</span>${parent}</td>
+      <td>${o.desc}${etapaTag}</td>
+      <td style="font-size:12px">${o.ct}</td>
+      <td style="font-family:var(--mono);font-size:12px">${o.qty}</td>
+      <td style="font-family:var(--mono);font-size:12px">${o.tempoTotal>0?o.tempoTotal.toFixed(0)+' min':'—'}</td>
+      <td style="font-family:var(--mono);font-size:12px">${fmtFull(o.data)}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px">
+        <span style="width:6px;height:6px;border-radius:50%;background:${['#EF4444','#F59E0B','#3B82F6','#9CA3AF'][o.prioridade-1]}"></span>
+        ${PRIO[o.prioridade]}</span></td>
+      <td><span class="badge ${STATUS_BADGE[o.status]||'b-prog'}">${o.status}</span></td>
+      <td><select onchange="mudarStatus('${o.op}',this.value)" style="font-size:11px;padding:4px 6px;border:1px solid var(--cinza-borda);border-radius:4px;max-width:130px">
+        <option value="">Alterar...</option>
+        ${['Programado','Em andamento','Concluído','Atrasado','Reprogramado','Pausado','Cancelado'].map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}
+      </select></td>
+    </tr>`;
+  }).join('');
+}
+
+function mudarStatus(op,status){
+  if(!status)return;
+  const o=ordens.find(x=>x.op===op);
+  if(o){o.status=status;renderOrdens();}
+}
+
+/* ════════════════════════════════════════════════════════════
+   NOVA OP
+═══════════════════════════════════════════════════════════ */
+function toggleOPTipo(){
+  const tipo=document.getElementById('nf-tipo').value;
+  document.getElementById('nf-oprincipal-wrap').style.display=tipo==='filha'?'block':'none';
+  document.getElementById('nf-sap-wrap').style.display=tipo==='principal'?'block':'none';
+  document.getElementById('nf-etapa-wrap').style.display=tipo==='filha'?'block':'none';
+  if(tipo==='filha'){
+    const sel=document.getElementById('nf-oprincipal');
+    sel.innerHTML='<option value="">Selecione a OP principal...</option>';
+    ordens.filter(o=>o.tipo==='principal').forEach(o=>{
+      sel.innerHTML+=`<option value="${o.op}">${o.op} — ${o.desc} (${o.sap})</option>`;
+    });
+  }
+}
+
+function lancarOP(){
+  const tipo=document.getElementById('nf-tipo').value;
+  const codigo=document.getElementById('nf-codigo').value.trim();
+  const desc=document.getElementById('nf-desc').value.trim();
+  const ct=document.getElementById('nf-ct').value;
+  const qty=parseInt(document.getElementById('nf-qty').value)||0;
+  const tempo=parseFloat(document.getElementById('nf-tempo').value)||0;
+  const data=document.getElementById('nf-data').value;
+  const prio=parseInt(document.getElementById('nf-prio').value);
+  const opSap=document.getElementById('nf-op').value.trim();
+  const sap=document.getElementById('nf-sap').value.trim()||'—';
+  const opPrincipal=document.getElementById('nf-oprincipal').value||null;
+  const etapa=document.getElementById('nf-etapa').value;
+  const av=document.getElementById('nf-aviso');
+
+  if(!codigo||!desc||(tipo==='filha'&&!ct)||!data||(tipo==='filha'&&(!qty||!tempo))){
+    av.style.display='block';
+    av.innerHTML='<div class="alert danger">Preencha todos os campos obrigatórios.</div>';return;
+  }
+  const tempoTotal=qty*tempo;
+  let dataProg=data,reprog=false;
+  if(tipo==='filha'){
+    const ocupado=getOcup(ct,data);
+    if(ocupado+tempoTotal>CAP){
+      let d=data;
+      for(let i=1;i<=30;i++){d=addDays(d,1);if(getOcup(ct,d)+tempoTotal<=CAP){dataProg=d;reprog=true;break;}}
+    }
+  }
+  const nova={
+    op:opSap||`OP-${opCounter++}`,tipo,sap,codigo,desc,ct:tipo==='principal'?'—':ct,
+    qty,tempo,tempoTotal,data:dataProg,prioridade:prio,
+    status:reprog?'Reprogramado':'Programado',etapa,opPrincipal,seq:null
+  };
+  ordens.push(nova);
+  av.style.display='block';
+  av.innerHTML=reprog
+    ?`<div class="alert warning">Capacidade esgotada em ${fmtFull(data)}. Ordem alocada para ${fmtFull(dataProg)}.</div>`
+    :`<div class="alert success">OP ${nova.op} lançada com sucesso para ${fmtFull(dataProg)}.</div>`;
+  limparNF(false);
+}
+
+function verificarCap(){
+  const ct=document.getElementById('nf-ct').value;
+  const qty=parseInt(document.getElementById('nf-qty').value)||0;
+  const tempo=parseFloat(document.getElementById('nf-tempo').value)||0;
+  const data=document.getElementById('nf-data').value;
+  if(!ct||!data)return;
+  const tt=qty*tempo;
+  const ocp=getOcup(ct,data);
+  const disp=CAP-ocp;
+  const pc=document.getElementById('nf-preview');
+  pc.style.display='block';
+  const pct=Math.min(100,Math.round(ocp/CAP*100));
+  const pct2=Math.min(100,Math.round((ocp+tt)/CAP*100));
+  const cls=p=>p>=100?'bar-over':p>=80?'bar-warn':'bar-ok';
+  document.getElementById('nf-preview-body').innerHTML=`
+    <div style="margin-bottom:12px;font-size:13px"><strong>${ct}</strong> · ${fmtFull(data)}</div>
+    <div class="bar-wrap"><div class="bar-label"><span>Ocupação atual</span><span>${ocp.toFixed(0)} / ${CAP} min</span></div>
+    <div class="bar-track"><div class="bar-fill ${cls(pct)}" style="width:${pct}%"></div></div></div>
+    <div class="bar-wrap"><div class="bar-label"><span>Após esta OP (+${tt.toFixed(0)} min)</span><span>${(ocp+tt).toFixed(0)} / ${CAP} min</span></div>
+    <div class="bar-track"><div class="bar-fill ${cls(pct2)}" style="width:${pct2}%"></div></div></div>
+    ${tt>disp
+      ?`<div class="alert danger" style="margin-top:10px">Capacidade insuficiente — sistema irá reprogramar automaticamente.</div>`
+      :`<div class="alert success" style="margin-top:10px">Capacidade disponível · ${disp.toFixed(0)} min livres.</div>`}`;
+}
+
+function limparNF(limparAv=true){
+  ['nf-codigo','nf-desc','nf-tempo','nf-data','nf-op','nf-sap'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('nf-qty').value='1';
+  document.getElementById('nf-ct').value='';
+  document.getElementById('nf-prio').value='3';
+  document.getElementById('nf-etapa').value='';
+  document.getElementById('nf-preview').style.display='none';
+  if(limparAv)document.getElementById('nf-aviso').style.display='none';
+}
+
+/* ════════════════════════════════════════════════════════════
+   VÍNCULO OPs
+═══════════════════════════════════════════════════════════ */
+function renderVinculo(){
+  const busca=(document.getElementById('busca-vinculo').value||'').toLowerCase();
+  const principais=ordens.filter(o=>o.tipo==='principal');
+  const filhas=ordens.filter(o=>o.tipo==='filha'&&o.opPrincipal);
+  const avulsas=ordens.filter(o=>o.tipo==='filha'&&!o.opPrincipal);
+
+  document.getElementById('v-produtos').textContent=principais.length;
+  document.getElementById('v-filhas').textContent=filhas.length;
+  document.getElementById('v-ok').textContent=filhas.filter(o=>o.status==='Concluído').length;
+  document.getElementById('v-atrs').textContent=filhas.filter(o=>o.status==='Atrasado').length;
+
+  const lista=document.getElementById('vinculo-lista');
+  let html='';
+
+  principais.forEach(p=>{
+    const filhasP=ordens.filter(o=>o.tipo==='filha'&&o.opPrincipal===p.op)
+      .sort((a,b)=>(a.seq||99)-(b.seq||99));
+    if(busca&&!p.sap.toLowerCase().includes(busca)&&!p.desc.toLowerCase().includes(busca)
+      &&!p.op.toLowerCase().includes(busca)&&!filhasP.some(f=>f.op.toLowerCase().includes(busca))) return;
+
+    const totalEtapas=filhasP.length;
+    const concEtapas=filhasP.filter(f=>f.status==='Concluído').length;
+    const pctConc=totalEtapas>0?Math.round(concEtapas/totalEtapas*100):0;
+    const temAtrs=filhasP.some(f=>f.status==='Atrasado');
+
+    // Timeline de progresso
+    const stepsHtml=filhasP.map(f=>{
+      const cls=f.status==='Concluído'?'done':f.status==='Em andamento'?'active':f.status==='Atrasado'?'late':'';
+      const icon=f.status==='Concluído'?'✓':f.status==='Atrasado'?'!':f.seq||'○';
+      return `<div class="etapa-step ${cls}">
+        <div class="step-circle ${cls}">${icon}</div>
+        <div class="step-label">${f.etapa||f.codigo}</div>
+      </div>`;
+    }).join('');
+
+    // Linhas de etapas
+    const etapasHtml=`
+      <div class="etapas-header">
+        <span>Seq.</span><span>OP filha</span><span>Descrição</span>
+        <span>Centro de trabalho</span><span>Etapa</span><span>Data prog.</span><span>Status</span>
+      </div>
+      ${filhasP.map(f=>`
+        <div class="etapa-row">
+          <div class="etapa-num">${f.seq||'—'}</div>
+          <div class="etapa-op">${f.op}</div>
+          <div style="font-size:12px">${f.desc}</div>
+          <div><span class="ct-pill">${f.ct}</span></div>
+          <div style="font-size:12px;display:flex;align-items:center;gap:4px">
+            <span>${ETAPA_ICON[f.etapa]||'⬛'}</span>${f.etapa||'—'}
+          </div>
+          <div style="font-family:var(--mono);font-size:12px">${fmtFull(f.data)}</div>
+          <div><span class="badge ${STATUS_BADGE[f.status]||'b-prog'}" style="font-size:10px">${f.status}</span></div>
+        </div>`).join('')}`;
+
+    html+=`<div class="produto-card">
+      <div class="produto-header" onclick="toggleProduto('pc-${p.op}')">
+        <span class="produto-sap">${p.sap}</span>
+        <span class="produto-desc">${p.desc}</span>
+        <span class="produto-meta">${p.op}</span>
+        <span class="produto-meta">${concEtapas}/${totalEtapas} etapas · ${pctConc}%</span>
+        ${temAtrs?'<span class="badge b-atrs" style="font-size:10px">⚠ Atraso</span>':''}
+        <span class="produto-toggle" id="toggle-${p.op}">▼</span>
+      </div>
+      <div class="progresso-etapas">${stepsHtml}</div>
+      <div class="etapas-wrap" id="pc-${p.op}">${etapasHtml}</div>
+    </div>`;
+  });
+
+  if(avulsas.length>0&&(!busca||avulsas.some(o=>o.op.toLowerCase().includes(busca)||o.desc.toLowerCase().includes(busca)))){
+    html+=`<div class="produto-card">
+      <div class="produto-header" onclick="toggleProduto('pc-avulso')" style="background:var(--cinza)">
+        <span class="produto-sap" style="background:rgba(255,255,255,.15)">SEM VÍNCULO</span>
+        <span class="produto-desc">OPs sem produto principal associado</span>
+        <span class="produto-meta">${avulsas.length} ordens</span>
+        <span class="produto-toggle" id="toggle-avulso">▼</span>
+      </div>
+      <div class="etapas-wrap" id="pc-avulso">
+        <div class="etapas-header">
+          <span>Seq.</span><span>OP</span><span>Descrição</span>
+          <span>Centro de trabalho</span><span>Etapa</span><span>Data prog.</span><span>Status</span>
+        </div>
+        ${avulsas.map(f=>`<div class="etapa-row">
+          <div class="etapa-num">—</div>
+          <div class="etapa-op">${f.op}</div>
+          <div style="font-size:12px">${f.desc}</div>
+          <div><span class="ct-pill">${f.ct}</span></div>
+          <div style="font-size:12px">${f.etapa||'—'}</div>
+          <div style="font-family:var(--mono);font-size:12px">${fmtFull(f.data)}</div>
+          <div><span class="badge ${STATUS_BADGE[f.status]||'b-prog'}" style="font-size:10px">${f.status}</span></div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  lista.innerHTML=html||'<div class="card"><div class="empty">Nenhum produto encontrado.</div></div>';
+}
+
+function toggleProduto(id){
+  const el=document.getElementById(id);
+  const op=id.replace('pc-','');
+  const tog=document.getElementById(`toggle-${op}`);
+  if(el.classList.contains('open')){el.classList.remove('open');if(tog)tog.textContent='▼';}
+  else{el.classList.add('open');if(tog)tog.textContent='▲';}
+}
+
+/* ════════════════════════════════════════════════════════════
+   FOLHA SEMANAL
+═══════════════════════════════════════════════════════════ */
+function mudarSemana(delta){ semanaOffset+=delta; renderFolha(); }
+
+function renderFolha(){
+  const ini=inicioSemana(semanaOffset);
+  const fim=new Date(ini); fim.setDate(fim.getDate()+6);
+  const iniStr=ini.toISOString().split('T')[0];
+  const fimStr=fim.toISOString().split('T')[0];
+
+  const fmtSemana=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  document.getElementById('semana-label').textContent=`Semana ${getWeekNum(ini)}`;
+  document.getElementById('semana-range').textContent=`${fmtSemana(ini)} — ${fmtSemana(fim)}`;
+  document.getElementById('print-semana-info').textContent=`Semana ${getWeekNum(ini)} · ${fmtSemana(ini)} a ${fmtSemana(fim)}`;
+  document.getElementById('print-date').textContent=`Emitido em: ${fmtSemana(new Date())}`;
+
+  // Busca produtos com OPs na semana
+  const principais=ordens.filter(o=>o.tipo==='principal');
+  const conteudo=document.getElementById('folha-conteudo');
+  const vazia=document.getElementById('folha-vazia');
+  let html='';
+
+  principais.forEach(p=>{
+    const filhasSemana=ordens.filter(o=>
+      o.tipo==='filha'&&o.opPrincipal===p.op&&o.data>=iniStr&&o.data<=fimStr
+    ).sort((a,b)=>(a.seq||99)-(b.seq||99));
+    if(!filhasSemana.length)return;
+
+    const concluidas=filhasSemana.filter(f=>f.status==='Concluído').length;
+    const atrasadas=filhasSemana.filter(f=>f.status==='Atrasado').length;
+    const pct=Math.round(concluidas/filhasSemana.length*100);
+
+    // Gera dias da semana para mini-calendário
+    const dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+    const diasDatas=Array.from({length:7},(_,i)=>{
+      const d=new Date(ini); d.setDate(d.getDate()+i);
+      return d.toISOString().split('T')[0];
+    });
+
+    html+=`<div class="folha">
+      <div class="folha-header">
+        <div class="folha-img">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="3" width="20" height="18" rx="2"/>
+            <path d="M8 8h8M8 12h8M8 16h4"/>
+            <circle cx="5" cy="8" r="1" fill="currentColor"/>
+            <circle cx="5" cy="12" r="1" fill="currentColor"/>
+            <circle cx="5" cy="16" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="folha-info">
+          <div class="folha-sap">SAP: ${p.sap} · ${p.op}</div>
+          <div class="folha-nome">${p.desc}</div>
+          <div class="folha-meta">
+            <span>${filhasSemana.length} etapas nesta semana</span>
+            <span>✓ <strong>${concluidas}</strong> concluídas</span>
+            ${atrasadas>0?`<span style="color:#FCA5A5">⚠ <strong>${atrasadas}</strong> atrasadas</span>`:''}
+            <span>Progresso: <strong>${pct}%</strong></span>
+          </div>
+        </div>
+        <div style="padding:14px 18px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:8px">
+          <div style="font-size:24px;font-weight:700;font-family:var(--mono)">${pct}%</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.5)">CONCLUSÃO</div>
+          <div style="width:80px;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:${pct===100?'#34D399':pct>=50?'#FCD34D':'#F87171'};border-radius:3px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="folha-status-bar">
+        <span style="font-size:11px;color:#374151;font-weight:600;margin-right:8px">CRONOGRAMA DA SEMANA</span>
+        ${diasDatas.map((d,i)=>{
+          const opsNoDia=filhasSemana.filter(f=>f.data===d);
+          const temOp=opsNoDia.length>0;
+          const temAtrs=opsNoDia.some(f=>f.status==='Atrasado');
+          const temConc=opsNoDia.every(f=>f.status==='Concluído')&&temOp;
+          const bg=temAtrs?'#FEE2E2':temConc?'#D1FAE5':temOp?'#DBEAFE':'#F3F4F6';
+          const fg=temAtrs?'#991B1B':temConc?'#065F46':temOp?'#1E40AF':'#9CA3AF';
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;background:${bg};border-radius:4px;min-width:36px">
+            <span style="font-size:9px;font-weight:700;color:${fg};font-family:var(--mono)">${dias[i]}</span>
+            <span style="font-size:10px;color:${fg};font-weight:600">${d.split('-')[2]}</span>
+            ${temOp?`<span style="width:6px;height:6px;border-radius:50%;background:${fg}"></span>`:'<span style="width:6px;height:6px"></span>'}
+          </div>`;
+        }).join('')}
+      </div>
+
+      <table class="etapa-table">
+        <thead><tr>
+          <th style="width:32px">✓</th>
+          <th style="width:36px">Seq.</th>
+          <th>OP Filha</th>
+          <th>Etapa</th>
+          <th>Centro de trabalho</th>
+          <th>Qtd</th>
+          <th>Tempo</th>
+          <th>Data prog.</th>
+          <th>Status</th>
+          <th style="width:100px">Apontamento</th>
+        </tr></thead>
+        <tbody>
+          ${filhasSemana.map(f=>{
+            const done=f.status==='Concluído';
+            const late=f.status==='Atrasado';
+            const icon=ETAPA_ICON[f.etapa]||'⬛';
+            const rowBg=late?'background:#FFF8F8':done?'background:#F0FDF4':'';
+            return `<tr style="${rowBg}">
+              <td><div class="check-box ${done?'done':''}">${done?'✓':''}</div></td>
+              <td style="font-family:var(--mono);font-size:11px;font-weight:700;color:#6B7280">${f.seq||'—'}</td>
+              <td style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--azul-med)">${f.op}</td>
+              <td><div style="display:flex;align-items:center;gap:6px">
+                <span style="font-size:14px">${icon}</span>
+                <span style="font-size:12px;font-weight:500">${f.etapa||f.desc}</span>
+              </div></td>
+              <td><span class="ct-pill" style="font-size:11px">${f.ct}</span></td>
+              <td style="font-family:var(--mono);font-size:12px;font-weight:600">${f.qty}</td>
+              <td style="font-family:var(--mono);font-size:12px">${f.tempoTotal.toFixed(0)} min</td>
+              <td style="font-family:var(--mono);font-size:12px;font-weight:600;color:${late?'var(--vermelho)':'inherit'}">${fmtFull(f.data)}</td>
+              <td><span class="badge ${STATUS_BADGE[f.status]||'b-prog'}" style="font-size:10px">${f.status}</span></td>
+              <td><div style="border-bottom:1px solid #D1D5DB;height:20px;width:90px"></div></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div style="padding:10px 16px;background:#FAFAFA;border-top:1px solid var(--cinza-borda);display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;color:#9CA3AF;font-family:var(--mono)">Obs: _______________________________________________</span>
+        <span style="font-size:10px;color:#D1D5DB;font-family:var(--mono)">PCP · ${fmtSemana(new Date())}</span>
+      </div>
+    </div>`;
+  });
+
+  if(!html){
+    conteudo.innerHTML='';
+    vazia.style.display='block';
+  } else {
+    conteudo.innerHTML=html;
+    vazia.style.display='none';
+  }
+}
+
+function getWeekNum(d){
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dayNum=date.getUTCDay()||7;
+  date.setUTCDate(date.getUTCDate()+4-dayNum);
+  const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date-yearStart)/86400000)+1)/7);
+}
+
+/* ════════════════════════════════════════════════════════════
+   CAPACIDADE
+═══════════════════════════════════════════════════════════ */
+function renderCap(){
+  const data=document.getElementById('cap-data').value||hoje();
+  document.getElementById('cap-data').value=data;
+  const ctList=[...new Set(ordens.filter(o=>o.tipo==='filha').map(o=>o.ct))].filter(c=>c!=='—');
+  document.getElementById('cap-detalhe').innerHTML=ctList.map(ct=>{
+    const ocp=getOcup(ct,data);
+    const pct=Math.min(100,Math.round(ocp/CAP*100));
+    const cls=pct>=100?'bar-over':pct>=80?'bar-warn':'bar-ok';
+    const ops=ordens.filter(o=>o.ct===ct&&o.data===data&&!['Cancelado','Concluído'].includes(o.status)&&o.tipo==='filha');
+    return `<div class="card" style="margin-bottom:8px;padding:14px 18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:600">${ct}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${ops.map(o=>`<span style="font-family:var(--mono);font-size:10px;padding:2px 6px;background:var(--azul-claro);color:var(--azul-med);border-radius:4px">${o.op}</span>`).join('')}</div>
+      </div>
+      <div class="bar-label"><span>${ocp.toFixed(0)} min alocados</span><span>${(CAP-ocp).toFixed(0)} min disponíveis · <strong>${pct}%</strong></span></div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('')||'<div class="card"><div class="empty">Nenhuma ordem cadastrada.</div></div>';
+
+  const days=7;
+  const labels=Array.from({length:days},(_,i)=>fmt(addDays(hoje(),i)));
+  const ctTop=ctList.slice(0,5);
+  const colors=['#378ADD','#10B981','#F59E0B','#EF4444','#8B5CF6'];
+  if(chartCarga)chartCarga.destroy();
+  chartCarga=new Chart(document.getElementById('chartCarga'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:ctTop.map((ct,i)=>({
+        label:ct.length>22?ct.slice(0,22)+'…':ct,
+        data:Array.from({length:days},(_,j)=>Math.round(getOcup(ct,addDays(hoje(),j)))),
+        backgroundColor:colors[i]+'99',borderColor:colors[i],borderWidth:1
+      })).concat([{
+        label:'Capacidade max.',data:Array(days).fill(CAP),
+        type:'line',borderColor:'#EF4444',borderWidth:1.5,borderDash:[5,5],pointRadius:0,fill:false
+      }])
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},
+      scales:{x:{ticks:{font:{size:11},autoSkip:false}},y:{title:{display:true,text:'Minutos',font:{size:11}},ticks:{font:{size:11}}}}}
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   APPS SCRIPT
+═══════════════════════════════════════════════════════════ */
+const SCRIPTS=[
+  {fn:'autoSequenciar()',desc:'Sequencia todas as OPs filhas por prioridade, data e capacidade da máquina.',
+code:`function autoSequenciar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const abaOrdens = ss.getSheetByName("ORDENS");
+  const dados = abaOrdens.getDataRange().getValues();
+  const CAPACIDADE = 422.4;
+
+  // Agrupa OPs filhas por centro de trabalho
+  const fila = {};
+  for (let i = 1; i < dados.length; i++) {
+    const [op, tipo, sap, codigo, desc, ct, qty, tempo, data, prio, status] = dados[i];
+    if (tipo !== "Filha" || status === "Cancelado" || status === "Concluído") continue;
+    if (!fila[ct]) fila[ct] = [];
+    fila[ct].push({ row: i+1, qty, tempo, tempoTotal: qty*tempo, data, prio });
+  }
+
+  // Sequencia por prioridade e data, respeitando capacidade
+  Object.keys(fila).forEach(ct => {
+    fila[ct].sort((a,b) => a.prio - b.prio || new Date(a.data) - new Date(b.data));
+    const ocupacao = {};
+    fila[ct].forEach(op => {
+      let d = new Date(op.data);
+      let key = Utilities.formatDate(d, "America/Sao_Paulo", "yyyy-MM-dd");
+      while ((ocupacao[key]||0) + op.tempoTotal > CAPACIDADE) {
+        d.setDate(d.getDate() + 1);
+        key = Utilities.formatDate(d, "America/Sao_Paulo", "yyyy-MM-dd");
+      }
+      ocupacao[key] = (ocupacao[key]||0) + op.tempoTotal;
+      abaOrdens.getRange(op.row, 9).setValue(d); // col DATA
+    });
+  });
+  SpreadsheetApp.getUi().alert("✓ Sequenciamento concluído com sucesso!");
+}`},
+  {fn:'vincularOP()',desc:'Abre um diálogo para vincular uma OP filha a uma OP principal (produto final).',
+code:`function vincularOP() {
+  const ui = SpreadsheetApp.getUi();
+  const r1 = ui.prompt("Vínculo de OP", "Informe o nº da OP FILHA:", ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  const r2 = ui.prompt("Vínculo de OP", "Informe o nº da OP PRINCIPAL:", ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+
+  const opFilha = r1.getResponseText().trim();
+  const opPrincipal = r2.getResponseText().trim();
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const abaVinculo = ss.getSheetByName("VÍNCULO OPs");
+  const abaOrdens = ss.getSheetByName("ORDENS");
+  const dados = abaOrdens.getDataRange().getValues();
+
+  let dadosFilha = null;
+  for (let i = 1; i < dados.length; i++) {
+    if (dados[i][0] === opFilha) { dadosFilha = dados[i]; break; }
+  }
+  if (!dadosFilha) { ui.alert("OP Filha não encontrada!"); return; }
+
+  // Busca dados da OP principal
+  let dadosPrincipal = null;
+  for (let i = 1; i < dados.length; i++) {
+    if (dados[i][0] === opPrincipal) { dadosPrincipal = dados[i]; break; }
+  }
+
+  const novaLinha = [
+    opPrincipal,
+    dadosPrincipal ? dadosPrincipal[2] : "", // SAP
+    dadosPrincipal ? dadosPrincipal[4] : "", // Descrição
+    opFilha,
+    dadosFilha[5], // Centro de trabalho
+    dadosFilha[10] || "", // Etapa
+    dadosFilha[3], // Código
+    dadosFilha[8], // Data programada
+    dadosFilha[10] // Status
+  ];
+  abaVinculo.appendRow(novaLinha);
+  ui.alert("✓ Vínculo criado: " + opFilha + " → " + opPrincipal);
+}`},
+  {fn:'gerarFolhaSemanal()',desc:'Gera a folha de acompanhamento semanal na aba FOLHA SEMANAL com layout para impressão.',
+code:`function gerarFolhaSemanal() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const abaOrdens = ss.getSheetByName("ORDENS");
+  const abaFolha = ss.getSheetByName("FOLHA SEMANAL") || ss.insertSheet("FOLHA SEMANAL");
+  const abaVinculo = ss.getSheetByName("VÍNCULO OPs");
+
+  abaFolha.clearContents();
+  abaFolha.clearFormats();
+
+  // Calcula início e fim da semana atual
+  const hoje = new Date();
+  const dow = hoje.getDay();
+  const iniSemana = new Date(hoje);
+  iniSemana.setDate(hoje.getDate() - (dow === 0 ? 6 : dow - 1));
+  const fimSemana = new Date(iniSemana);
+  fimSemana.setDate(iniSemana.getDate() + 6);
+
+  const fmt = d => Utilities.formatDate(d, "America/Sao_Paulo", "dd/MM/yyyy");
+
+  // Cabeçalho
+  abaFolha.getRange("A1").setValue("FOLHA DE ACOMPANHAMENTO SEMANAL — PCP");
+  abaFolha.getRange("A2").setValue(
+    \`Semana de \${fmt(iniSemana)} a \${fmt(fimSemana)} · Emitido em: \${fmt(hoje)}\`
+  );
+  abaFolha.getRange("A1:H1").merge().setBackground("#0F2744").setFontColor("white")
+    .setFontWeight("bold").setFontSize(13).setHorizontalAlignment("center");
+  abaFolha.getRange("A2:H2").merge().setBackground("#1A4A8A").setFontColor("white")
+    .setFontSize(9).setHorizontalAlignment("center");
+
+  // Carrega dados
+  const ordens = abaOrdens.getDataRange().getValues();
+  const vinculos = abaVinculo ? abaVinculo.getDataRange().getValues() : [];
+
+  // Filtra OPs da semana
+  const opsSemana = ordens.filter((row, idx) => {
+    if (idx === 0) return false;
+    const data = new Date(row[8]);
+    return data >= iniSemana && data <= fimSemana && row[1] === "Filha";
+  });
+
+  // Agrupa por OP principal
+  const grupos = {};
+  opsSemana.forEach(row => {
+    const vinculo = vinculos.find(v => v[3] === row[0]);
+    const opPrincipal = vinculo ? vinculo[0] : "SEM VÍNCULO";
+    const descPrincipal = vinculo ? vinculo[2] : "OPs sem vínculo";
+    const sap = vinculo ? vinculo[1] : "—";
+    if (!grupos[opPrincipal]) grupos[opPrincipal] = { desc: descPrincipal, sap, ops: [] };
+    grupos[opPrincipal].ops.push(row);
+  });
+
+  // Renderiza cada grupo
+  let linha = 4;
+  const headers = ["OP Filha","Etapa","Centro de Trabalho","Qtd","Tempo Total","Data Prog.","Status","Apontamento"];
+
+  Object.entries(grupos).forEach(([opP, grupo]) => {
+    // Título do produto
+    abaFolha.getRange(linha, 1, 1, 8).merge()
+      .setValue(\`\${grupo.sap} · \${grupo.desc} (\${opP})\`)
+      .setBackground("#1A4A8A").setFontColor("white").setFontWeight("bold")
+      .setFontSize(11).setHorizontalAlignment("left");
+    linha++;
+
+    // Headers
+    headers.forEach((h, j) => {
+      abaFolha.getRange(linha, j+1).setValue(h)
+        .setBackground("#4A4A4A").setFontColor("white").setFontWeight("bold")
+        .setFontSize(9).setHorizontalAlignment("center");
+    });
+    linha++;
+
+    // Linhas de etapas
+    grupo.ops.forEach((op, idx) => {
+      const bg = idx % 2 === 0 ? "#F9FAFB" : "#FFFFFF";
+      abaFolha.getRange(linha, 1).setValue(op[0]); // OP
+      abaFolha.getRange(linha, 2).setValue(op[10]||op[4]); // Etapa
+      abaFolha.getRange(linha, 3).setValue(op[5]); // CT
+      abaFolha.getRange(linha, 4).setValue(op[6]); // Qtd
+      abaFolha.getRange(linha, 5).setValue(\`\${op[7]*op[6]} min\`); // Tempo
+      abaFolha.getRange(linha, 6).setValue(op[8]).setNumberFormat("dd/MM/yyyy");
+      abaFolha.getRange(linha, 7).setValue(op[10]); // Status
+      abaFolha.getRange(linha, 8).setValue(""); // Apontamento (manual)
+      abaFolha.getRange(linha, 1, 1, 8).setBackground(bg).setFontSize(10)
+        .setBorder(true, true, true, true, true, true, "#E5E7EB", SpreadsheetApp.BorderStyle.SOLID);
+      linha++;
+    });
+    linha += 1; // espaço entre produtos
+  });
+
+  abaFolha.autoResizeColumns(1, 8);
+  SpreadsheetApp.getUi().alert(\`✓ Folha semanal gerada com \${opsSemana.length} ordens!\`);
+}`},
+  {fn:'verificarAtrasos()',desc:'Atualiza status para Atrasado e dispara e-mail de alerta para a equipe.',
+code:`function verificarAtrasos() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const aba = ss.getSheetByName("ORDENS");
+  const dados = aba.getDataRange().getValues();
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  let atrasos = 0, lista = [];
+
+  for (let i = 1; i < dados.length; i++) {
+    const dataProg = new Date(dados[i][8]);
+    const status = dados[i][10];
+    if (["Concluído","Cancelado","Atrasado"].includes(status)) continue;
+    if (dataProg < hoje) {
+      aba.getRange(i+1, 11).setValue("Atrasado");
+      aba.getRange(i+1, 1, 1, 12).setBackground("#FEE2E2");
+      lista.push(\`\${dados[i][0]} — \${dados[i][4]} (\${dados[i][5]})\`);
+      atrasos++;
+    }
+  }
+  if (atrasos > 0) {
+    MailApp.sendEmail({
+      to: "pcp@empresa.com.br",
+      subject: \`[PCP] ⚠ \${atrasos} ordens atrasadas — \${new Date().toLocaleDateString("pt-BR")}\`,
+      htmlBody: \`<h3>Ordens com atraso:</h3><ul>\${lista.map(l=>\`<li>\${l}</li>\`).join("")}</ul>
+        <p>Acesse a planilha para reprogramar.</p>\`
+    });
+  }
+}`},
+  {fn:'configurarTriggers()',desc:'Configura todos os triggers automáticos: atrasos às 7h, indicadores ao abrir, folha às segundas.',
+code:`function configurarTriggers() {
+  // Remove triggers existentes
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+
+  // 1. Verificar atrasos — todos os dias às 7h
+  ScriptApp.newTrigger("verificarAtrasos")
+    .timeBased().everyDays(1).atHour(7).create();
+
+  // 2. Gerar folha semanal — toda segunda às 6h
+  ScriptApp.newTrigger("gerarFolhaSemanal")
+    .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(6).create();
+
+  // 3. Atualizar indicadores — ao abrir a planilha
+  ScriptApp.newTrigger("gerarIndicadores")
+    .forSpreadsheet(SpreadsheetApp.getActive()).onOpen().create();
+
+  // 4. Sequenciamento automático — toda noite às 23h
+  ScriptApp.newTrigger("autoSequenciar")
+    .timeBased().everyDays(1).atHour(23).create();
+
+  SpreadsheetApp.getUi().alert(
+    "✓ Triggers configurados:\\n" +
+    "• Verificar atrasos: diário às 7h\\n" +
+    "• Gerar folha semanal: toda segunda às 6h\\n" +
+    "• Indicadores: ao abrir planilha\\n" +
+    "• Sequenciamento: toda noite às 23h"
+  );
+}`},
+];
+
+const ABAS=[
+  {nome:'ORDENS',cor:'#1A4A8A',desc:'Banco principal. Uma linha por OP. Campos: op, tipo, sap, codigo, desc, ct, qty, tempo, data, prio, status, etapa, op_principal'},
+  {nome:'VÍNCULO OPs',cor:'#5B21B6',desc:'Relacionamento OP principal × OPs filhas. Campos: op_principal, sap, descricao, op_filha, ct, etapa, sequencia, data_prog, status'},
+  {nome:'CENTROS',cor:'#065F46',desc:'Cadastro de centros de trabalho, capacidade por turno, status (Ativo/Inativo/Manutenção)'},
+  {nome:'PROGRAMAÇÃO',cor:'#92400E',desc:'Visão sequenciada das OPs por máquina e data, com sumário de carga'},
+  {nome:'APONTAMENTO',cor:'#1E40AF',desc:'Registro de execução: OP, turno, hora início/fim, qtd realizada, operador'},
+  {nome:'FOLHA SEMANAL',cor:'#991B1B',desc:'Gerada automaticamente pelo Apps Script toda segunda-feira. Layout para impressão'},
+  {nome:'INDICADORES',cor:'#374151',desc:'KPIs consolidados: taxa de atendimento, atraso, ocupação, eficiência. Atualizado ao abrir'},
+  {nome:'LOG',cor:'#4A1B6D',desc:'Histórico automático de todas as alterações via Apps Script'},
+];
+
+function renderScript(){
+  document.getElementById('script-lista').innerHTML=SCRIPTS.map((s,i)=>`
+    <div class="script-module">
+      <div class="script-module-head" onclick="toggleScript(${i})">
+        <div><div class="script-fn">${s.fn}</div><div class="script-desc">${s.desc}</div></div>
+        <span id="stog-${i}" style="font-size:16px;color:#9CA3AF">▼</span>
+      </div>
+      <div class="script-body" id="sb-${i}"><pre>${s.code}</pre></div>
+    </div>`).join('');
+
+  document.getElementById('abas-lista').innerHTML=ABAS.map(a=>`
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#fff;border:1px solid var(--cinza-borda);border-radius:8px">
+      <div style="width:10px;height:10px;border-radius:2px;background:${a.cor};flex-shrink:0;margin-top:3px"></div>
+      <div><div style="font-size:12px;font-weight:700;font-family:var(--mono);color:${a.cor};margin-bottom:3px">${a.nome}</div>
+      <div style="font-size:11px;color:#6B7280;line-height:1.5">${a.desc}</div></div>
+    </div>`).join('');
+}
+
+function toggleScript(i){
+  const body=document.getElementById(`sb-${i}`);
+  const tog=document.getElementById(`stog-${i}`);
+  body.classList.toggle('open');
+  tog.textContent=body.classList.contains('open')?'▲':'▼';
+}
+
+/* ════════════════════════════════════════════════════════════
+   EXPORT CSV
+═══════════════════════════════════════════════════════════ */
+function exportCSV(){
+  const h=['OP','Tipo','SAP','Código','Descrição','Centro','Qtd','Tempo/peça','Total','Data','Prioridade','Status','Etapa','OP Principal'];
+  const rows=ordens.map(o=>[o.op,o.tipo,o.sap,o.codigo,o.desc,o.ct,o.qty,o.tempo,o.tempoTotal,o.data,o.prioridade,o.status,o.etapa,o.opPrincipal||'']);
+  const csv=[h,...rows].map(r=>r.join(';')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='pcp_ordens.csv';
+  a.click();
+}
+
+/* ════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+function init(){
+  document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+
+  // Popular selects
+  const selects=['f-ct-ord','nf-ct'];
+  selects.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) CENTROS.forEach(c=>{el.innerHTML+=`<option value="${c}">${c}</option>`;});
+  });
+
+  seed();
+  renderDashboard();
+  document.getElementById('cap-data').value=hoje();
+}
+
+init();
+</script>
+</body>
+</html>
